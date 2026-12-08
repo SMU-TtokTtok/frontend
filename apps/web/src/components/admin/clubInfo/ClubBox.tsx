@@ -26,6 +26,7 @@ type ClubCategory = (typeof categoryItems)[number];
 type ClubDepartment = (typeof univItems)[number];
 interface ClubBoxProps extends AdminClubIntro {
   onChange?: (updated: Partial<AdminClubIntro>) => void;
+  onEditClick?: () => void;
   isEditing?: boolean;
 }
 
@@ -50,7 +51,7 @@ export default function ClubBox(props: ClubBoxProps) {
     handleModalOpen();
   }, profile?.clubId ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
-  // ponytail: 브라우저 날짜 기준. 서버는 한국 시간으로 판정하므로 해외 시간대에서는 하루 어긋날 수 있다
+  // 한계: 브라우저 날짜 기준. 서버는 한국 시간으로 판정하므로 해외 시간대에서는 하루 어긋날 수 있다
   const toggleAction = getRecruitToggleAction(
     toRecruitState(recruitState, recruiting),
     applyDeadLine,
@@ -58,8 +59,9 @@ export default function ClubBox(props: ClubBoxProps) {
   );
 
   const handleCloseRecruit = () => {
+    // 마감일이 지나면 다시 시작할 수 없으므로 마감일을 고칠 수 있게 수정 모드로 보낸다
     if (toggleAction === 'EXPIRED') {
-      alert('마감일이 지나 다시 모집할 수 없어요. 마감일을 늘려 저장한 뒤 모집 상태를 확인해 주세요.');
+      props.onEditClick?.();
       return;
     }
     handleRecruitmentToggle(toggleAction);

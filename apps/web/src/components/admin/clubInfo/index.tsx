@@ -125,6 +125,7 @@ function AdminClubInfo() {
             <ClubBox
               {...(clubInfo ?? emptyAdminClub)}
               onChange={handleClubInfoChange}
+              onEditClick={() => setIsEditing(true)}
               isEditing={isEditing}
             />
           </div>

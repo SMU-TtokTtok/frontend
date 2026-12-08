@@ -2,7 +2,7 @@ import { RecruitState } from '@/common/model/club';
 
 // 관리자 모집 버튼을 눌렀을 때 서버가 하는 일
 // END: 모집 마감 / START: 모집 시작 / REACTIVATE: 활성 폼이 없어 가장 최근 폼을 마감 상태로 되살림
-// EXPIRED: 마감일이 지나 다시 시작할 수 없음 (서버가 409로 거절)
+// EXPIRED: 마감일이 지나 다시 시작할 수 없음 (서버가 409로 거절). 버튼은 마감일을 고치는 수정 모드로 보낸다
 export type RecruitToggleAction = 'END' | 'START' | 'REACTIVATE' | 'EXPIRED';
 
 // today, applyDeadLine: 'yyyy-MM-dd'. 관리자 동아리 정보는 활성 폼이 없을 때만 날짜가 비어 있다
@@ -20,7 +20,7 @@ export const RECRUIT_TOGGLE_LABEL: Record<RecruitToggleAction, string> = {
   END: '지원 마감하기',
   START: '모집 시작하기',
   REACTIVATE: '모집 시작하기',
-  EXPIRED: '모집 시작하기',
+  EXPIRED: '마감일 수정하기',
 };
 
 // 성공 뒤 다시 조회한 상태로 안내를 고른다. 되살린 폼은 마감 상태로 시작한다
