@@ -8,6 +8,7 @@
     "postbuild": "next-sitemap",
     "start": "next start",
     "lint": "eslint .",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit --incremental false",
     "analyze": "cross-env ANALYZE=true next build",
     "analyze:design": "tsx scripts/analyzeDesign/index.ts --ast",

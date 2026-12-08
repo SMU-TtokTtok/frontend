@@ -4,7 +4,7 @@ import Tag from '@/common/ui/tag/index';
 import Button from '@/common/ui/button';
 import person from '@/assets/person.svg';
 import Image from 'next/image';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import editIcon from '@/assets/edit.svg';
 import { AdminClubIntro } from '@/common/model/clubIntro';
 import DropDown from '@/common/components/dropdown/index';
@@ -16,12 +16,17 @@ import { getKoreanType } from '@/common/util/getKoreanType';
 import { getKoreanUniv } from '@/common/util/getKoreanUniv';
 import { getKoreanCategory } from '@/common/util/getKoreanCategory';
 import { useAuthStore } from '@/common/store/adminAuthStore';
+import RecruitStatus from '@/common/components/clubItem/recruitStatus';
+import { toRecruitState } from '@/common/util/recruitState';
+import { getRecruitToggleAction, RECRUIT_TOGGLE_LABEL } from '@/common/util/recruitToggle';
+import { format } from 'date-fns';
 
 type ClubType = (typeof typeItems)[number];
 type ClubCategory = (typeof categoryItems)[number];
 type ClubDepartment = (typeof univItems)[number];
 interface ClubBoxProps extends AdminClubIntro {
   onChange?: (updated: Partial<AdminClubIntro>) => void;
+  onEditClick?: () => void;
   isEditing?: boolean;
 }
 
@@ -34,15 +39,32 @@ export default function ClubBox(props: ClubBoxProps) {
     clubCategory,
     customCategory,
     recruiting,
+    recruitState,
+    applyDeadLine,
     clubMemberCount,
     clubUniv,
   } = props;
   const { isOpen, handleModalClose, handleModalOpen } = useModal();
-  const { handleRecruitmentToggle } = useRecruitmentToggle(handleModalOpen, profile?.clubId ?? '');
+  const [toggleMessage, setToggleMessage] = useState('');
+  const { handleRecruitmentToggle } = useRecruitmentToggle((message) => {
+    setToggleMessage(message);
+    handleModalOpen();
+  }, profile?.clubId ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
+  // 한계: 브라우저 날짜 기준. 서버는 한국 시간으로 판정하므로 해외 시간대에서는 하루 어긋날 수 있다
+  const toggleAction = getRecruitToggleAction(
+    toRecruitState(recruitState, recruiting),
+    applyDeadLine,
+    format(new Date(), 'yyyy-MM-dd'),
+  );
 
   const handleCloseRecruit = () => {
-    handleRecruitmentToggle();
+    // 마감일이 지나면 다시 시작할 수 없으므로 마감일을 고칠 수 있게 수정 모드로 보낸다
+    if (toggleAction === 'EXPIRED') {
+      props.onEditClick?.();
+      return;
+    }
+    handleRecruitmentToggle(toggleAction);
   };
 
   return (
@@ -187,12 +209,11 @@ export default function ClubBox(props: ClubBoxProps) {
               </Tag>
             )}
 
-            <Tag
-              variant={recruiting ? 'secondary' : 'tertiary'}
+            <RecruitStatus
+              recruiting={recruiting}
+              recruitState={recruitState}
               className={S.selectedTypeText({ position: 'footer' })}
-            >
-              {recruiting ? '모집중' : '모집마감'}
-            </Tag>
+            />
           </div>
           <Button
             variant="secondary"
@@ -201,12 +222,12 @@ export default function ClubBox(props: ClubBoxProps) {
             }}
             className={S.finishedButton}
           >
-            {recruiting ? '지원 마감하기' : '모집 시작하기'}
+            {RECRUIT_TOGGLE_LABEL[toggleAction]}
           </Button>
         </div>
       </div>
       <ConfirmModal isOpen={isOpen} onClose={handleModalClose}>
-        {recruiting ? '모집이 시작되었습니다' : '지원마감이 완료되었습니다'}
+        {toggleMessage}
       </ConfirmModal>
     </>
   );
