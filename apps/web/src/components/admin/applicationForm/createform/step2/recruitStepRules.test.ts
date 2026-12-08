@@ -20,9 +20,9 @@ test('모집 기간이 비었거나 뒤집히면 막는다', () => {
   assert.equal(isRecruitStepValid({ ...valid, recruitEndDate: '2026-02-28' }, false), false);
 });
 
-test('모집 기간은 시작일의 3개월 뒤 같은 날까지다', () => {
-  assert.equal(isRecruitStepValid({ ...valid, recruitEndDate: '2026-06-01' }, false), true);
-  assert.equal(isRecruitStepValid({ ...valid, recruitEndDate: '2026-06-02' }, false), false);
+test('모집 기간은 시작일의 6개월 뒤 같은 날까지다', () => {
+  assert.equal(isRecruitStepValid({ ...valid, recruitEndDate: '2026-09-01' }, false), true);
+  assert.equal(isRecruitStepValid({ ...valid, recruitEndDate: '2026-09-02' }, false), false);
 });
 
 test('모집 인원은 1명 이상이어야 한다', () => {

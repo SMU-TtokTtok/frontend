@@ -28,7 +28,7 @@ function InputDate({ isStartDate, type, handleRecruitData }: InputDateProps) {
   };
   const calendarRef = useOutsideClick(handleCloseCalendar);
   const selectedDate = isStartDate ? startDate : endDate;
-  // 모집 마감일은 시작일부터 3개월 뒤 같은 날까지만 고를 수 있다
+  // 모집 마감일은 시작일부터 MAX_RECRUIT_MONTHS개월 뒤 같은 날까지만 고를 수 있다
   const recruitStart = loadFromSession<string>('recruitStartDate');
   const disabledDays =
     type === 'recruit' && !isStartDate && recruitStart

@@ -1,7 +1,7 @@
 import { addMonths, format, isValid, parseISO } from 'date-fns';
 
-// 서버(ApplyFormInputPolicy)와 같은 규칙: 마감일은 시작일의 3개월 뒤 같은 날까지
-export const MAX_RECRUIT_MONTHS = 3;
+// 서버(ApplyFormInputPolicy)와 같은 규칙: 마감일은 시작일의 MAX_RECRUIT_MONTHS개월 뒤 같은 날까지
+export const MAX_RECRUIT_MONTHS = 6;
 
 export const getMaxRecruitEndDate = (startDate: Date) => addMonths(startDate, MAX_RECRUIT_MONTHS);
 
