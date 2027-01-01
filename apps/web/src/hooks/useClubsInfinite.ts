@@ -1,16 +1,9 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { clubKey } from './queries/key';
-import {
-  category,
-  clubUniv,
-  getClubList,
-  grades,
-  recruiting,
-  sort,
-  sortType,
-} from '@/components/home/clubList/api/clubList';
+import { getClubList, toClubListParams } from '@/components/home/clubList/api/clubList';
 import { SearchQueryReturn } from './useSearchQuery';
+import { isAuthError } from '@/common/util/isAuthError';
 import { Clubs } from '@/common/model/clubInfinite';
 
 interface UseClubListParams {
@@ -24,19 +17,15 @@ export const useClubsInfinite = ({ enabled, selectedOptions }: UseClubListParams
     useInfiniteQuery<Clubs, Error>({
       queryKey: [allClubList, selectedOptions],
       queryFn: ({ pageParam }) =>
-        getClubList({
-          category: selectedOptions.category as category,
-          recruiting: selectedOptions.recruiting as recruiting,
-          type: selectedOptions.type as sortType,
-          sort: selectedOptions.sort as sort,
-          grades: selectedOptions.grades ? [selectedOptions.grades as grades] : undefined,
-          clubUniv: selectedOptions.clubUniv as clubUniv,
-          size: 100,
-          cursor: pageParam as string,
-        }),
+        getClubList(toClubListParams(selectedOptions, pageParam as string | undefined)),
       initialPageParam: undefined,
       getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
       enabled,
+      // 서버가 이미 목록을 내려준 경우에는 재조회가 실패해도 오류 화면으로 바꾸지 않는다.
+      throwOnError: (error, query) => {
+        const hasLoadedClubs = query.state.data !== undefined;
+        return !hasLoadedClubs && !isAuthError(error);
+      },
     });
 
   const clubs = useMemo(

@@ -1,9 +1,8 @@
 'use client';
 
-import { CustomHttpError } from '@/common/apis/apiClient';
-import { HTTP_STATUS } from '@/common/constants/httpStatus';
 import { MESSAGE } from '@/common/constants/message';
 import { ROUTES } from '@/common/constants/routes';
+import { isAuthError } from '@/common/util/isAuthError';
 import { isAdminPath } from '@/common/util/isAdminPath';
 import { postAdminRefresh } from '@/components/admin/login/api/login';
 import { postRefresh } from '@/components/login/api';
@@ -22,13 +21,7 @@ function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        throwOnError: (error) => {
-          if (error instanceof CustomHttpError) {
-            return error.status !== HTTP_STATUS.UNAUTHORIZED && error.status !== HTTP_STATUS.FORBIDDEN;
-          }
-      
-          return true;
-        },
+        throwOnError: (error) => !isAuthError(error),
         staleTime: 60 * 1000,
         retry: 1,
       },
@@ -90,14 +83,10 @@ async function handleMutationError(
   context: unknown,
   mutation: Mutation<unknown, unknown, unknown>,
 ) {
-  const err = error as CustomHttpError;
   if (retriedMutations.has(mutation)) {
     return;
   }
-  if (
-    err instanceof CustomHttpError &&
-    (err.status === HTTP_STATUS.UNAUTHORIZED || err.status === HTTP_STATUS.FORBIDDEN)
-  ) {
+  if (isAuthError(error)) {
     retriedMutations.add(mutation);
 
     const isAdmin = isAdminPath();
@@ -117,14 +106,10 @@ async function handleMutationError(
 
 const retriedQueries = new WeakSet<Query<unknown, unknown, unknown>>();
 async function handleQueryError(error: Error, query: Query<unknown, unknown, unknown>) {
-  const err = error as CustomHttpError;
   if (retriedQueries.has(query)) {
     return;
   }
-  if (
-    err instanceof CustomHttpError &&
-    (err.status === HTTP_STATUS.UNAUTHORIZED || err.status === HTTP_STATUS.FORBIDDEN)
-  ) {
+  if (isAuthError(error)) {
     retriedQueries.add(query);
     const isAdmin = isAdminPath();
 

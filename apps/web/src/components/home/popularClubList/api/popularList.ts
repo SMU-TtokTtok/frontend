@@ -1,4 +1,5 @@
 import { mainClient } from '@/common/apis/ttockTtockClient';
+import { GetOptions } from '@/common/apis/apiClient';
 import { API } from '@/common/constants/endpoints';
 import { Clubs } from '@/common/model/clubInfinite';
 
@@ -8,8 +9,8 @@ export interface FavoriteResponse {
   message: string;
 }
 
-export const getPopularList = async () => {
-  const data = await mainClient.get<Clubs>(`${API.USER.POPULAR_CLUBS}`);
+export const getPopularList = async (options?: GetOptions) => {
+  const data = await mainClient.get<Clubs>(`${API.USER.POPULAR_CLUBS}`, options);
 
   return data;
 };
