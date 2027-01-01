@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CustomHttpError } from '@/common/apis/apiClient';
+import { ROUTES } from '@/common/constants/routes';
 import { getNoticeDetail } from '@/components/notice/api/getNoticeDetail';
 import NoticeDetail from '@/components/notice/detail';
 
@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: NoticeDetailPageProps): Promi
     return {
       title: notice.title,
       description: notice.content,
+      alternates: { canonical: ROUTES.NOTICE_DETAIL(noticeId) },
     };
   } catch {
     return {
