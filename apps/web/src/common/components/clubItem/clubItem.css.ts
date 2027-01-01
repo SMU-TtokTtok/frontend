@@ -4,6 +4,7 @@ import { style } from '@vanilla-extract/css';
 
 export const container = style({
   position: 'relative',
+  isolation: 'isolate', // 카드 안의 zIndex가 헤더 같은 바깥 요소와 겹치지 않게 한다
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'start',
