@@ -6,7 +6,7 @@ import emptyStar from '@/assets/star.svg';
 import ActiveStar from '@/assets/star_active.svg';
 import RecruitStatus from './recruitStatus';
 import { usePostFavorite } from '@/hooks/useFavoriteMutation';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ROUTES } from '@/common/constants/routes';
 import Tag from '@/common/ui/tag';
 import { FILTER_CONFIG } from '@/common/constants';
@@ -22,22 +22,10 @@ function ClubItem({ clubData, className, onFavoriteResult }: ClubItemProps) {
     onFavoriteResult(favorited);
   });
   const [isBookmarked, setIsBookmarked] = useState<boolean>(clubData.bookmarked);
-  const [mounted, setMounted] = useState(false);
-  const router = useRouter();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     setIsBookmarked(clubData.bookmarked);
   }, [clubData.bookmarked]);
-
-  if (!mounted) return null;
-
-  const handleClubDetail = () => {
-    router.push(ROUTES.CLUB_INFO(clubData.id));
-  };
 
   const toggleBookmark = () => {
     handlePostFavorite(
@@ -57,22 +45,21 @@ function ClubItem({ clubData, className, onFavoriteResult }: ClubItemProps) {
 
   return (
     <>
-      <li className={`${S.container} ${className}`} onClick={handleClubDetail}>
+      <li className={`${S.container} ${className}`}>
         <div className={S.headerWrapper}>
           <p className={S.separation}>{clubType}</p>
           <Image
             src={isBookmarked ? ActiveStar : emptyStar}
             className={S.star}
             alt="즐겨찾기"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleBookmark();
-            }}
+            onClick={toggleBookmark}
           />
         </div>
         <div className={S.content}>
           <div className={S.nameWrapper}>
-            <p className={S.name}>{clubData.name}</p>
+            <Link href={ROUTES.CLUB_INFO(clubData.id)} prefetch={false} className={S.name}>
+              {clubData.name}
+            </Link>
             {clubData.isDeadlineImminent && (
               <Tag className={S.tagStyle} variant="red">
                 마감임박
