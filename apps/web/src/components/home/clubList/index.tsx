@@ -6,6 +6,7 @@ import ClubItemSkeleton from '@/common/components/clubItem/ClubItemSkeleton';
 import { SearchQueryReturn } from '@/hooks/useSearchQuery';
 import { useInView } from 'react-intersection-observer';
 import { useEffect, useState } from 'react';
+import Button from '@/common/ui/button';
 import Empty from '@/common/components/empty';
 import { useModal } from '@/hooks/useModal';
 import ConfirmModal from '@/common/components/confirmModal';
@@ -14,10 +15,16 @@ interface ClubListProps {
 }
 
 function ClubList({ selectedOptions }: ClubListProps) {
-  const { clubs, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useClubsInfinite({
-    selectedOptions,
-  });
+  const {
+    clubs,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+  } = useClubsInfinite({ selectedOptions });
   const isEmpty = clubs.length === 0;
+  const shouldShowRetry = isFetchNextPageError && !isFetchingNextPage;
   const { ref, inView } = useInView();
   const { isOpen, handleModalClose, handleModalOpen } = useModal();
   const [favoriteModalMessage, setFavoriteModalMessage] = useState('');
@@ -30,10 +37,11 @@ function ClubList({ selectedOptions }: ClubListProps) {
   };
 
   useEffect(() => {
-    if (inView && hasNextPage && !isFetchingNextPage) {
+    // 실패한 뒤에는 요청을 반복하지 않고 사용자의 재시도를 기다린다.
+    if (inView && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
       fetchNextPage();
     }
-  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [inView, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   if (isLoading) {
     return (
@@ -48,33 +56,43 @@ function ClubList({ selectedOptions }: ClubListProps) {
   }
 
   return (
-    <div className={S.container}>
-      {!isEmpty && (
-        <ul className={S.innerWrapper}>
-          {clubs &&
-            clubs.map((club, index) => (
-              <ClubItem
-                key={index}
-                className={S.cardStyle}
-                clubData={club}
-                onFavoriteResult={handleFavoriteResult}
-              />
+    <>
+      <div className={S.container}>
+        {!isEmpty && (
+          <ul className={S.innerWrapper}>
+            {clubs &&
+              clubs.map((club, index) => (
+                <ClubItem
+                  key={index}
+                  className={S.cardStyle}
+                  clubData={club}
+                  onFavoriteResult={handleFavoriteResult}
+                />
+              ))}
+          </ul>
+        )}
+        {isEmpty && <Empty className={S.emptyText}>동아리 목록이 없습니다</Empty>}
+        <div ref={ref} />
+        {isFetchingNextPage && (
+          <ul className={S.innerWrapper} aria-hidden="true">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <ClubItemSkeleton key={index} className={S.cardStyle} />
             ))}
-        </ul>
+          </ul>
+        )}
+        <ConfirmModal isOpen={isOpen} onClose={handleModalClose}>
+          {favoriteModalMessage}
+        </ConfirmModal>
+      </div>
+      {shouldShowRetry && (
+        <div className={S.retryContainer} role="alert">
+          <p>동아리를 더 불러오지 못했어요.</p>
+          <Button variant="primary" className={S.retryButton} onClick={() => fetchNextPage()}>
+            다시 시도
+          </Button>
+        </div>
       )}
-      {isEmpty && <Empty className={S.emptyText}>동아리 목록이 없습니다</Empty>}
-      <div ref={ref} />
-      {isFetchingNextPage && (
-        <ul className={S.innerWrapper} aria-hidden="true">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <ClubItemSkeleton key={index} className={S.cardStyle} />
-          ))}
-        </ul>
-      )}
-      <ConfirmModal isOpen={isOpen} onClose={handleModalClose}>
-        {favoriteModalMessage}
-      </ConfirmModal>
-    </div>
+    </>
   );
 }
 
