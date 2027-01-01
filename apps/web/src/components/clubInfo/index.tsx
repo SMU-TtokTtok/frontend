@@ -1,55 +1,42 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
 import * as S from '@/components/clubInfo/index.css';
 import BackButton from '@/components/clubInfo/BackButton';
 import ClubProfile from '@/components/clubInfo/ClubProfile';
 import ClubIntroduce from '@/components/clubInfo/ClubIntro';
 import RightSide from '@/components/clubInfo/RightSide';
-import { useParams } from 'next/navigation';
 import { useClubInfo } from '@/hooks/useClubInfo';
 import { useScrollTop } from '@/hooks/useScrollTop';
-import ClubInfoSkeleton from './ClubInfoSkeleton';
 
-const ClubInfoPage = () => {
-  const { clubId } = useParams();
-  const { data } = useClubInfo(clubId as string);
-  const [isLargeScreen, setIsLargeScreen] = useState(false);
+interface ClubInfoPageProps {
+  clubId: string;
+  sanitizedIntroHtml: string;
+}
+
+const ClubInfoPage = ({ clubId, sanitizedIntroHtml }: ClubInfoPageProps) => {
+  const { data } = useClubInfo(clubId);
 
   useScrollTop();
 
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsLargeScreen(window.innerWidth >= 1440);
-    };
-
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-    return () => window.removeEventListener('resize', checkScreenSize);
-  }, []);
-
   return (
-    <>
-      <Suspense fallback={<ClubInfoSkeleton />}>
-        <div className={S.wrapper}>
-          <div className={S.container}>
-            <div className={S.leftcontainer}>
-              <BackButton />
-              <ClubProfile clubIntro={data} clubId={clubId as string} />
-              {!isLargeScreen && <RightSide clubIntro={data} clubId={clubId as string} />}
-              <ClubIntroduce introduction={data.content} clubId={clubId as string} />
-            </div>
-
-            {isLargeScreen && <RightSide clubIntro={data} clubId={clubId as string} />}
+    <div className={S.wrapper}>
+      <div className={S.container}>
+        <div className={S.leftcontainer}>
+          <BackButton />
+          <ClubProfile clubIntro={data} clubId={clubId} />
+          {/* 서버는 화면 크기를 알 수 없으므로 두 위치에 모두 렌더링하고 CSS로 하나만 보여준다. */}
+          <div className={S.inlineSide}>
+            <RightSide clubIntro={data} clubId={clubId} />
           </div>
+          <ClubIntroduce sanitizedIntroHtml={sanitizedIntroHtml} clubId={clubId} />
         </div>
-      </Suspense>
-    </>
+
+        <div className={S.floatingSide}>
+          <RightSide clubIntro={data} clubId={clubId} />
+        </div>
+      </div>
+    </div>
   );
 };
 
-export default dynamic(() => Promise.resolve(ClubInfoPage), {
-  ssr: false,
-  loading: () => <ClubInfoSkeleton />,
-});
+export default ClubInfoPage;

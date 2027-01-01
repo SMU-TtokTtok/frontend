@@ -1,7 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import DOMPurify from 'dompurify';
+import { useState } from 'react';
 import * as S from './clubIntro.css';
 import Button from '@/common/ui/button/index';
 import BoardFeed from '@/components/clubInfo/boardFeed';
@@ -10,24 +9,13 @@ import './editor.css';
 type ClubIntroTab = 'INTRO' | 'FEED';
 
 interface ClubIntroProps {
-  introduction: string;
+  /** 서버에서 정제를 마친 HTML. 정제하지 않은 값을 넘기면 안 된다. */
+  sanitizedIntroHtml: string;
   clubId: string;
 }
 
-const ClubIntro = ({ introduction, clubId }: ClubIntroProps) => {
+const ClubIntro = ({ sanitizedIntroHtml, clubId }: ClubIntroProps) => {
   const [activeTab, setActiveTab] = useState<ClubIntroTab>('INTRO');
-
-  const sanitizedIntroduction = useMemo(() => {
-    return DOMPurify.sanitize(introduction, {
-      ALLOWED_TAGS: [
-        'p', 'br', 'strong', 'em', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-        'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'a', 'img',
-        'table', 'thead', 'tbody', 'tr', 'th', 'td'
-      ],
-      ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'style'],
-      ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
-    });
-  }, [introduction]);
 
   return (
     <div className={S.container}>
@@ -49,7 +37,7 @@ const ClubIntro = ({ introduction, clubId }: ClubIntroProps) => {
       </div>
 
       {activeTab === 'INTRO' ? (
-        <div className="content-container" dangerouslySetInnerHTML={{ __html: sanitizedIntroduction }} />
+        <div className="content-container" dangerouslySetInnerHTML={{ __html: sanitizedIntroHtml }} />
       ) : (
         <BoardFeed clubId={clubId} />
       )}
