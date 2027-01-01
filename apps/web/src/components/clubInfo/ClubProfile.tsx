@@ -55,7 +55,7 @@ export default function ClubProfile({
           <div className={S.type} style={{ marginBottom: '2px' }}>
             {getKoreanType(clubType)}
           </div>
-          <div className={S.name}>{name}</div>
+          <h1 className={S.name}>{name}</h1>
 
           <div className={S.description}>
             {!summary || summary === '동아리 한줄 소개를 적어주세요!!'

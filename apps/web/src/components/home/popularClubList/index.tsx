@@ -20,7 +20,7 @@ function PopularClubList() {
   return (
     <div>
       <div className={S.TitleWrapper}>
-        <h3 className={S.Title}>🏆 인기 동아리</h3>
+        <h2 className={S.Title}>🏆 인기 동아리</h2>
         <Link href={`${ROUTES.POPULAR}`}>
           <p className={S.Plus}>더보기</p>
         </Link>

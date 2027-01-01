@@ -53,3 +53,18 @@ export const emptyText = style({
   justifyContent: 'center',
   alignItems: 'center',
 });
+
+export const retryContainer = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '12px',
+  paddingBottom: '40px',
+  fontSize: vars.fonts.body1,
+  color: vars.colors.surface.outline,
+});
+
+export const retryButton = style({
+  padding: '10px 20px',
+  borderRadius: '8px',
+});

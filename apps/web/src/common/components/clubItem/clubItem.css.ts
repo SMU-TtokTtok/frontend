@@ -3,6 +3,7 @@ import { vars } from '@/common/styles/theme.css';
 import { style } from '@vanilla-extract/css';
 
 export const container = style({
+  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'start',
@@ -41,6 +42,8 @@ export const headerWrapper = style({
   padding: '0 4px',
 });
 export const star = style({
+  position: 'relative',
+  zIndex: 1, // 카드 전체를 덮는 링크보다 위에서 클릭을 받는다
   display: 'block',
   width: '1.111rem',
   height: '1.06rem',
@@ -56,6 +59,21 @@ export const name = style({
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+  // 링크 영역을 카드 전체로 넓힌다. 기준은 container의 position: relative
+  selectors: {
+    '&::after': {
+      content: '',
+      position: 'absolute',
+      inset: 0,
+      borderRadius: '8px',
+    },
+    '&:focus-visible': {
+      outline: 'none',
+    },
+    '&:focus-visible::after': {
+      outline: `2px solid ${vars.colors.primary.default}`,
+    },
+  },
   '@media': {
     [`screen and (max-width: ${BREAKPOINTS.tablet}px)`]: {
       fontSize: vars.fonts.m_title3,

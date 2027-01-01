@@ -4,6 +4,11 @@ import { HTTP_STATUS } from '../constants/httpStatus';
 
 type HTTPMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE' | 'PUT';
 
+/** 조회 요청별 옵션. 서버 렌더링의 캐시 주기(next)와 추가 헤더를 지정할 때 쓴다. */
+export interface GetOptions extends Pick<RequestInit, 'cache' | 'next'> {
+  headers?: Record<string, string>;
+}
+
 export class CustomHttpError extends Error {
   status: number;
   details?: string;
@@ -25,8 +30,8 @@ export default class ApiClient {
     this.tokenKey = tokenKey;
   }
 
-  async get<T = any>(path: string): Promise<T> {
-    const response = await this.request('GET', path);
+  async get<T = any>(path: string, options?: GetOptions): Promise<T> {
+    const response = await this.request('GET', path, undefined, options);
     return this.handleResponse<T>(response);
   }
 
@@ -55,7 +60,12 @@ export default class ApiClient {
     return this.handleResponse<T>(response);
   }
 
-  private async request(method: HTTPMethod, path: string, body?: any): Promise<Response> {
+  private async request(
+    method: HTTPMethod,
+    path: string,
+    body?: any,
+    options?: GetOptions,
+  ): Promise<Response> {
     try {
       const url = `${this.baseUrl}${path}`;
 
@@ -74,8 +84,9 @@ export default class ApiClient {
       }
 
       const response = await fetch(url, {
+        ...options,
         method,
-        headers,
+        headers: { ...headers, ...options?.headers },
         body: isFormData ? body : body ? JSON.stringify(body) : undefined,
         credentials: 'include',
       });
