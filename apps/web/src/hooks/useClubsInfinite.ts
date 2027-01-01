@@ -13,25 +13,40 @@ interface UseClubListParams {
 
 export const useClubsInfinite = ({ enabled, selectedOptions }: UseClubListParams) => {
   const { allClubList } = clubKey;
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isLoading } =
-    useInfiniteQuery<Clubs, Error>({
-      queryKey: [allClubList, selectedOptions],
-      queryFn: ({ pageParam }) =>
-        getClubList(toClubListParams(selectedOptions, pageParam as string | undefined)),
-      initialPageParam: undefined,
-      getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
-      enabled,
-      // 서버가 이미 목록을 내려준 경우에는 재조회가 실패해도 오류 화면으로 바꾸지 않는다.
-      throwOnError: (error, query) => {
-        const hasLoadedClubs = query.state.data !== undefined;
-        return !hasLoadedClubs && !isAuthError(error);
-      },
-    });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    refetch,
+    isLoading,
+  } = useInfiniteQuery<Clubs, Error>({
+    queryKey: [allClubList, selectedOptions],
+    queryFn: ({ pageParam }) =>
+      getClubList(toClubListParams(selectedOptions, pageParam as string | undefined)),
+    initialPageParam: undefined,
+    getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.nextCursor : undefined),
+    enabled,
+    // 이미 보여준 목록이 있으면 오류 화면으로 바꾸지 않는다. 다음 페이지 실패는 isFetchNextPageError로 알린다.
+    throwOnError: (error, query) => {
+      const hasLoadedClubs = query.state.data !== undefined;
+      return !hasLoadedClubs && !isAuthError(error);
+    },
+  });
 
   const clubs = useMemo(
     () => (data ? data.pages.flatMap((page) => page.clubs) : []),
     [data],
   );
 
-  return { fetchNextPage, hasNextPage, isFetchingNextPage, refetch, clubs, isLoading };
+  return {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    refetch,
+    clubs,
+    isLoading,
+  };
 };
