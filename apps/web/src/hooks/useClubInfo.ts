@@ -8,6 +8,8 @@ import { patchClubInfo } from '@/components/admin/clubInfo/api/pactchClubInfo';
 import { AdminClubIntro } from '@/common/model/clubIntro';
 import { CustomHttpError } from '@/common/apis/apiClient';
 import { getErrorMessage } from '@/common/util/getErrorMessage';
+import { invalidateClubQueries } from '@/common/util/invalidateClubQueries';
+import { requestClubRevalidation } from '@/components/admin/clubInfo/api/requestClubRevalidation';
 import { ROUTES } from '@/common/constants/routes';
 
 export const useClubInfo = (clubId: string) => {
@@ -41,6 +43,8 @@ export const useRecruitmentToggle = (handleModalOpen: () => void, clubId: string
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [adminClubInfo, clubId] });
+      invalidateClubQueries(queryClient, clubId);
+      requestClubRevalidation(clubId);
       handleModalOpen();
     },
     onError: (error: CustomHttpError) => {
@@ -76,6 +80,8 @@ export const useAdminClubPatch = (handleModalOpen: () => void, clubId: string) =
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [adminClubInfo, clubId] });
+      invalidateClubQueries(queryClient, clubId);
+      requestClubRevalidation(clubId);
       handleModalOpen();
     },
     onError: (error) => {
