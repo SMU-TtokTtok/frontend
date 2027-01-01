@@ -6,6 +6,7 @@ node_modules
 # Claude and Codex agent configuration
 .claude/
 .codex/
+.agent/
 .agents/
 CLAUDE.md
 CLAUDE.local.md
